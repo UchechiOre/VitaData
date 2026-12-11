@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+  vitadata-poverty-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vitadata_poverty_engine_app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-MY_GEMINI_API_KEY}
+    restart: always

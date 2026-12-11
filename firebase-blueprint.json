@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "A user profile storing identities, roles, and verified status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Authenticating user identifier" },
+        "email": { "type": "string", "format": "email", "description": "User email address" },
+        "name": { "type": "string", "description": "Full name of the user" },
+        "role": { "type": "string", "enum": ["admin", "govt_analyst", "contributor", "beneficiary", "community_reporter"], "description": "Access control role" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "A field report capturing community status or incidents.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "description": "Unique identifier of the report" },
+        "location": { "type": "string", "description": "Human readable area designation" },
+        "latitude": { "type": "number", "description": "GPS latitude" },
+        "longitude": { "type": "number", "description": "GPS longitude" },
+        "incidentType": { "type": "string", "description": "Category of incident (e.g., Water Access Failure, Food Crisis Surge)" },
+        "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"], "description": "Severity tier" },
+        "description": { "type": "string", "description": "Plain description text of field occurrences" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Submission date-time" },
+        "submittedBy": { "type": "string", "description": "UID of the user who submitted it" },
+        "verifiedByAI": { "type": "boolean", "description": "Whether report was evaluated and verified by AI model" },
+        "aiAnalysis": { "type": "string", "description": "Auto-generated safety risk categorization review metadata" }
+      },
+      "required": ["reportId", "location", "incidentType", "severity", "description", "createdAt", "submittedBy", "verifiedByAI"]
+    },
+    "Alert": {
+      "title": "Alert",
+      "description": "An automated system warning for high or critical area risk threshold breaches.",
+      "type": "object",
+      "properties": {
+        "alertId": { "type": "string", "description": "Unique identifier of the alert" },
+        "areaName": { "type": "string", "description": "Name of the target risk municipality or village" },
+        "incidentType": { "type": "string", "description": "High level category" },
+        "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"], "description": "Urgency tier" },
+        "description": { "type": "string", "description": "Synthesized early warning alert explanation text" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Epoch timestamp" },
+        "score": { "type": "number", "description": "Intensity value" },
+        "status": { "type": "string", "enum": ["active", "acknowledged", "resolved"], "description": "Current status" }
+      },
+      "required": ["alertId", "areaName", "incidentType", "severity", "description", "createdAt", "score", "status"]
+    },
+    "HistoricalRisk": {
+      "title": "HistoricalRisk",
+      "description": "Time-series daily records of poverty index attributes across monitored wards.",
+      "type": "object",
+      "properties": {
+        "riskId": { "type": "string", "description": "Combined date and area identifier" },
+        "areaName": { "type": "string", "description": "Monitored community reference" },
+        "date": { "type": "string", "format": "date", "description": "ISO date representation" },
+        "foodSecurity": { "type": "number", "description": "Poverty index component" },
+        "health": { "type": "number", "description": "Health emergency index component" },
+        "education": { "type": "number", "description": "School dropout risk indicator score" },
+        "income": { "type": "number", "description": "Income shock vulnerability tracker score" },
+        "overallRisk": { "type": "number", "description": "Aggregated normalized score (0-100)" }
+      },
+      "required": ["riskId", "areaName", "date", "foodSecurity", "health", "education", "income", "overallRisk"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "System configuration and transaction logs tracking admin and user actions.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "description": "Unique log identifier" },
+        "userId": { "type": "string", "description": "UID of operating user" },
+        "userEmail": { "type": "string", "description": "Primary email of user" },
+        "role": { "type": "string", "description": "Role classification of operator" },
+        "action": { "type": "string", "description": "Action designation category" },
+        "resource": { "type": "string", "description": "Resource identifier path" },
+        "details": { "type": "string", "description": "Narrative explanation" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Trace date" }
+      },
+      "required": ["logId", "userId", "userEmail", "role", "action", "resource", "timestamp"]
+    },
+    "SystemNotification": {
+      "title": "SystemNotification",
+      "description": "System-wide automated alerts or custom broadcast newsletters dispatch histories.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "description": "Unique notification identifier" },
+        "title": { "type": "string", "description": "Heading banner text" },
+        "message": { "type": "string", "description": "Body description" },
+        "type": { "type": "string", "enum": ["critical_warning", "system_alert", "info"], "description": "Message category" },
+        "targetUsers": { "type": "array", "items": { "type": "string" }, "description": "Specific list of target user IDs, or omitted for broadcasts" },
+        "deliveryStatus": { "type": "string", "enum": ["queued", "sent", "failed"], "description": "Delivery tracking state" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Dispatch timestamp" }
+      },
+      "required": ["notificationId", "title", "message", "type", "deliveryStatus", "createdAt"]
+    },
+    "EvidenceAttachment": {
+      "title": "EvidenceAttachment",
+      "description": "Valid files or photos uploaded as evidence attached to local reports.",
+      "type": "object",
+      "properties": {
+        "attachmentId": { "type": "string", "description": "Unique attachment identifier" },
+        "reportId": { "type": "string", "description": "Associated report ID" },
+        "fileUrl": { "type": "string", "format": "uri", "description": "Storage location path" },
+        "fileType": { "type": "string", "description": "Mime category specification" },
+        "uploadedAt": { "type": "string", "format": "date-time", "description": "Timestamp" }
+      },
+      "required": ["attachmentId", "reportId", "fileUrl", "fileType", "uploadedAt"]
+    },
+    "SmsMessage": {
+      "title": "SmsMessage",
+      "description": "An SMS message sent to or received by the platform.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "description": "Unique identifier of the message" },
+        "phone": { "type": "string", "description": "Phone number of the sender" },
+        "message": { "type": "string", "description": "Body content of the SMS message" },
+        "timestamp": { "type": "string", "description": "Timestamp when the message was sent or received" },
+        "status": { "type": "string", "enum": ["processed", "failed", "received"], "description": "Processing status of the message" }
+      },
+      "required": ["messageId", "phone", "message", "timestamp", "status"]
+    },
+    "TourProgress": {
+      "title": "TourProgress",
+      "description": "Onboarding tours completed by the user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Associated user identifier" },
+        "completedTours": { "type": "array", "items": { "type": "string" }, "description": "Listing of tour IDs completed and closed" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last updated epoch" }
+      },
+      "required": ["uid", "completedTours", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile records containing roles and emails."
+    },
+    "reports/{reportId}": {
+      "schema": "Report",
+      "description": "Submitted community reports with geolocation and severity."
+    },
+    "alerts/{alertId}": {
+      "schema": "Alert",
+      "description": "Active and resolved system alerts triggered by critical risk indexes."
+    },
+    "historicalRisks/{riskId}": {
+      "schema": "HistoricalRisk",
+      "description": "Time-series daily historical poverty risk indices for charting."
+    },
+    "auditLogs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Operational changes and security logs tracking user and admin events."
+    },
+    "notifications/{notificationId}": {
+      "schema": "SystemNotification",
+      "description": "Activity broadcast newsletters and localized push alarm histories."
+    },
+    "attachments/{attachmentId}": {
+      "schema": "EvidenceAttachment",
+      "description": "Storage reference documents corresponding to files submitted as evidence."
+    },
+    "smsMessages/{messageId}": {
+      "schema": "SmsMessage",
+      "description": "SMS logs representing reports or notifications."
+    },
+    "tourProgress/{userId}": {
+      "schema": "TourProgress",
+      "description": "Tracks onboarding tour phases and completion status for each role node."
+    }
+  }
+}
